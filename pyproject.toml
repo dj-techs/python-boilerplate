@@ -1,0 +1,173 @@
+[project]
+name = "app"
+version = "0.1.0"
+description = "Production-grade Python boilerplate for AI-driven multi-agent systems."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Your Team", email = "team@example.com" }]
+keywords = ["python", "boilerplate", "fastapi", "ai", "agents", "claude"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.0",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14.0",
+    "asyncpg>=0.30.0",
+    "redis>=5.2.0",
+    "structlog>=24.4.0",
+    "tenacity>=9.0.0",
+    "anthropic>=0.40.0",
+    "jsonschema>=4.23.0",
+    "bcrypt>=4.2.0",
+    "email-validator>=2.2.0",
+    "opentelemetry-api>=1.28.0",
+    "opentelemetry-sdk>=1.28.0",
+    "opentelemetry-instrumentation-fastapi>=0.49b0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "pytest-xdist>=3.6.0",
+    "respx>=0.21.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pre-commit>=4.0.0",
+    "ipython>=8.29.0",
+    "types-redis>=4.6.0",
+]
+docs = [
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.27.0",
+]
+
+[project.scripts]
+app = "app.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/your-org/python-boilerplate"
+Documentation = "https://github.com/your-org/python-boilerplate/tree/main/docs"
+Issues = "https://github.com/your-org/python-boilerplate/issues"
+
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app"]
+
+# ----- Ruff (lint + format) -----
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = [".venv", "build", "dist", "__pypackages__"]
+
+[tool.ruff.lint]
+# Curated rule set: pycodestyle, pyflakes, isort, bugbear, comprehensions,
+# pyupgrade, security (S), simplify, type-checking, async, perf, ruff-specific.
+select = [
+    "E", "F", "W",       # pycodestyle + pyflakes
+    "I",                  # isort
+    "B",                  # flake8-bugbear
+    "C4",                 # flake8-comprehensions
+    "UP",                 # pyupgrade
+    "S",                  # flake8-bandit (security)
+    "SIM",                # flake8-simplify
+    "TCH",                # flake8-type-checking
+    "ASYNC",              # flake8-async
+    "PERF",               # perflint
+    "RUF",                # ruff-specific
+    "N",                  # pep8-naming
+    "PL",                 # pylint
+    "PT",                 # pytest-style
+]
+ignore = [
+    "E501",   # line length handled by formatter
+    "PLR0913", # too many args (FastAPI deps trip this)
+    "S101",   # asserts are fine in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S", "PLR2004", "PLR0913"]
+"scripts/**/*.py" = ["S603", "S607"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+combine-as-imports = true
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+# ----- mypy -----
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+disallow_untyped_decorators = false  # FastAPI/pytest decorators are tricky
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]
+exclude = ["build/", "dist/", ".venv/"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+# ----- pytest -----
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--cov=src/app",
+    "--cov-report=term-missing",
+    "--cov-report=xml",
+    "--cov-fail-under=80",
+]
+asyncio_mode = "auto"
+markers = [
+    "unit: fast, isolated tests with no I/O",
+    "integration: tests that hit local infra (db, redis)",
+    "e2e: end-to-end tests against a running stack",
+    "slow: tests that take > 1s",
+]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:pydantic.*",
+]
+
+# ----- coverage -----
+[tool.coverage.run]
+branch = true
+source = ["src/app"]
+omit = ["src/app/__main__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]

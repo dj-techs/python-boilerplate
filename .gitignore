@@ -1,0 +1,67 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+.installed.cfg
+pip-wheel-metadata/
+
+# --- Virtual envs ---
+.venv/
+venv/
+env/
+.env
+.envrc
+
+# --- Tooling caches ---
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# --- Local env / secrets (NEVER commit) ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets/
+.secrets
+
+# --- Claude Code local state ---
+# settings.local.json holds personal overrides and approved tools — keep out of git
+.claude/settings.local.json
+.claude/.credentials.json
+.claude/cache/
+.claude/logs/
+
+# --- Logs / runtime ---
+*.log
+logs/
+*.pid
+*.sock
+
+# --- Docker ---
+.docker/
+
+# --- Build artifacts ---
+*.whl
+*.tar.gz
