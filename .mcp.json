@@ -1,0 +1,50 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/mcp-config.json",
+  "_comment": "MCP servers for this repo. Tokens come from environment — never hardcode. Each server runs in its own subprocess; restrict scopes tightly.",
+
+  "mcpServers": {
+    "filesystem": {
+      "_comment": "Scoped FS access — only the project root.",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${workspaceRoot}"
+      ]
+    },
+
+    "postgres": {
+      "_comment": "Read-only DB introspection. Use a credential limited to SELECT on a dev/staging schema — NEVER prod.",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${env:DATABASE_URL_READONLY}"
+      ],
+      "env": {
+        "DATABASE_URL_READONLY": "${env:DATABASE_URL_READONLY}"
+      }
+    },
+
+    "github": {
+      "_comment": "Issues, PRs, releases. Token must be a fine-grained PAT scoped to this repo only.",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GH_TOKEN}"
+      }
+    },
+
+    "fetch": {
+      "_comment": "HTTP fetcher for docs/specs. Rate-limited by the server.",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"]
+    },
+
+    "memory": {
+      "_comment": "Persistent knowledge graph across sessions. Stores agent observations locally.",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    }
+  }
+}

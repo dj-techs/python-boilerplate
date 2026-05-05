@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-plugin-manifest.json",
+  "name": "app-toolkit",
+  "version": "0.1.0",
+  "description": "Bundled Claude Code workflows for the `app` Python boilerplate — slash commands, skills, sub-agents, and hooks pre-tuned to this stack (Python 3.12, FastAPI, SQLAlchemy 2.0, Anthropic SDK).",
+  "author": {
+    "name": "Your Team",
+    "email": "team@example.com"
+  },
+  "homepage": "https://github.com/your-org/python-boilerplate",
+  "license": "MIT",
+  "keywords": ["python", "fastapi", "anthropic", "boilerplate", "ai-agents"],
+
+  "components": {
+    "commands": {
+      "path": "../commands",
+      "include": ["*.md"]
+    },
+    "skills": {
+      "path": "../skills",
+      "include": ["*/SKILL.md"]
+    },
+    "agents": {
+      "path": "../agents",
+      "include": ["*.md"]
+    },
+    "hooks": {
+      "path": "../hooks",
+      "include": ["*.py"]
+    },
+    "mcp": {
+      "path": "../../.mcp.json"
+    }
+  },
+
+  "requires": {
+    "claude_code": ">=1.0.0",
+    "python": ">=3.12"
+  },
+
+  "install": {
+    "post_install_message": "Plugin installed. Run `make dev` to set up the Python environment, then try `/test-all` or `/review` to see the toolkit in action."
+  }
+}
