@@ -1,0 +1,28 @@
+name: Claude PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  claude-review:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-ai-review') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Claude Code review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Use the project's /review slash command — defined in
+          # .claude/commands/review.md — so the prompt stays in source.
+          prompt: "/review"
+          # Restrict tools so the action can't push or comment on unrelated repos.
+          allowed_tools: "Read,Glob,Grep,Bash(git diff:*),Bash(git log:*)"
